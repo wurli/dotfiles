@@ -28,6 +28,7 @@ map("n", "<leader>p", function()
 	end
 
 	vim.api.nvim_put(vim.split(markdown, "\n"), "l", true, true)
+	vim.cmd.CleanChars()
 end, { desc = "Paste from clipboard as markdown" })
 
 -- Use a vertical split instead of the default horizontal split for <c-w><c-f>
