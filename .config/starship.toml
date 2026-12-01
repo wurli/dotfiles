@@ -1,3 +1,15 @@
+[custom.jj]
+when = "jj-starship detect"
+shell = ["jj-starship"]
+format = "$output "
+
+[git_branch]
+disabled = true
+symbol = " "
+
+[git_status]
+disabled = true
+
 [aws]
 symbol = "  "
 
@@ -32,9 +44,6 @@ symbol = " "
 symbol = " "
 
 [fossil_branch]
-symbol = " "
-
-[git_branch]
 symbol = " "
 
 [golang]

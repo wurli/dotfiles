@@ -3,6 +3,7 @@
     "anomalyco/tap/opencode",
     "axodotdev/tap/cargo-dist",
     "databricks/tap/databricks",
+    "dmmulroy/tap/jj-starship",
     "microsoft/mssql-release/msodbcsql17",
     "microsoft/mssql-release/msodbcsql18",
     "microsoft/mssql-release/mssql-tools",

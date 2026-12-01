@@ -1,0 +1,15 @@
+#:schema https://docs.jj-vcs.dev/latest/config-schema.json
+
+[user]
+name = "Jacob Scott"
+email = "jscott2718@gmail.com"
+
+[templates]
+log = "builtin_log_oneline"
+
+[ui]
+editor = ["nvim", "+$line"]
+
+[revset-aliases]
+'grep:x' = "description(regex:x)"
+'branch:x' = "ancestors(x) & mutable()"
