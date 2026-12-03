@@ -5,7 +5,33 @@ name = "Jacob Scott"
 email = "jscott2718@gmail.com"
 
 [templates]
-log = "builtin_log_oneline"
+# log = "builtin_log_oneline"
+
+# See https://github.com/jj-vcs/jj/blob/a270d18f71ca711f007d9587c9b76a9269c25004/cli/src/config/templates.toml
+log = '''
+if(self.root(),
+  format_root_commit(self),
+  label(
+    separate(" ",
+      if(self.current_working_copy(), "working_copy"),
+      if(self.immutable(), "immutable", "mutable"),
+      if(self.conflict(), "conflicted"),
+    ),
+    separate(" ",
+      format_short_change_id_with_change_offset(self),
+      self.author().name(),
+      "(" ++ self.committer().timestamp().ago() ++ ")",
+      self.bookmarks(),
+      self.tags(),
+      self.working_copies(),
+      self.commit_id().shortest(8),
+      format_commit_labels(self),
+      if(self.empty(), empty_commit_marker),
+      format_commit_description_summary(self),
+    ) ++ "\n",
+  )
+)
+'''
 
 [ui]
 editor = ["nvim", "+$line"]
