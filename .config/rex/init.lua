@@ -156,6 +156,20 @@ rex.action({
 	end,
 })
 
+rex.action({
+	name = "prev_session",
+	title = "Open the previous session",
+	run = function()
+		local this_session = rex.session.view().session_id
+		local res = rex.call("focus_history.reverse", { not_session_id = this_session })
+		if res.session_id then
+			rex.client.queue("session.select", { session_id = res.session_id })
+		end
+	end,
+})
+
+rex.bind("cmd+l", "prev_session")
+
 rex.unbind("alt+cmd+left", "pane.focus.left")
 rex.unbind("alt+cmd+right", "pane.focus.right")
 rex.unbind("alt+cmd+up", "pane.focus.up")
@@ -178,7 +192,8 @@ rex.bind("ctrl+f", "pick_project")
 rex.bind("alt+f", "pane.insert_file")
 
 rex.bind("cmd+o", "client.window.fullscreen.toggle")
-rex.bind("cmd+l", "session.previous")
 
 rex.unbind("alt+shift+cmd+t", "client.pane_header.reveal")
 rex.bind("cmd+shift+/", "client.pane_header.reveal")
+
+rex.set("resume.defaults", true)
