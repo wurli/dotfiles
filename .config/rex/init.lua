@@ -188,7 +188,7 @@ rex.bind("shift+cmd+l", "pane.split.right")
 rex.bind("shift+cmd+k", "pane.split.up")
 rex.bind("shift+cmd+j", "pane.split.down")
 
-rex.bind("ctrl+f", "pick_project")
+rex.bind("cmd+j", "pick_project")
 rex.bind("alt+f", "pane.insert_file")
 
 rex.bind("cmd+o", "client.window.fullscreen.toggle")
