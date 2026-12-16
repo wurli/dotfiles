@@ -1,7 +1,5 @@
 local pick = function(picker, opts)
-	return function()
-		Snacks.picker.pick(picker, opts or {})
-	end
+	return function() Snacks.picker.pick(picker, opts or {}) end
 end
 
 ---@param a snacks.picker.Item
@@ -134,9 +132,7 @@ return {
 		picker = {
 			enabled = not vim.g.vscode,
 			actions = {
-				open_in_app = function(_, item)
-					vim.system({ "open", item.file })
-				end,
+				open_in_app = function(_, item) vim.system({ "open", item.file }) end,
 			},
 			-- For some reason the `sort` arg doesn't work unless you also
 			-- specify this
@@ -190,12 +186,8 @@ return {
 			pick("grep", {
 				title = "Grep Notes",
 				dirs = vim.iter(vim.fn.readdir(vim.fn.expand("~/Repos/")))
-					:filter(function(file)
-						return file:find("notes")
-					end)
-					:map(function(file)
-						return vim.fn.expand("~/Repos/" .. file)
-					end)
+					:filter(function(file) return file:find("notes") end)
+					:map(function(file) return vim.fn.expand("~/Repos/" .. file) end)
 					:totable(),
 				sort = sort_mtime,
 				format = format_text_mtime,
@@ -229,6 +221,7 @@ return {
 		},
 		-- { "<leader>ff", pick("files"),                                                                                        desc = "Find Files" },
 		{ "<leader>ff", pick_files(), desc = "Find Files" },
+		{ "<c-f>", pick_files(), desc = "Find Files" },
 		-- { "<leader>fg",      function() Snacks.picker.git_files() end,                                                   desc = "Find Git Files" },
 		-- { "<leader>fp",      function() Snacks.picker.projects() end,                                                    desc = "Projects" },
 		-- { "<leader>fr",      function() Snacks.picker.recent() end,                                                      desc = "Recent" },
@@ -266,9 +259,7 @@ return {
 		},
 		{
 			"<leader>fH",
-			function()
-				Snacks.picker.highlights()
-			end,
+			function() Snacks.picker.highlights() end,
 			desc = "Highlights",
 		},
 		{ "<leader>fi", pick("icons"), desc = "Icons" },
