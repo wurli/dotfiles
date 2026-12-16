@@ -33,25 +33,32 @@ terms.make_toggler = function(cmd, opts)
 
 	---@param args string[]? Additional args passed to the shell command on startup
 	local toggle = function(args)
+		local win ---@type integer?
+
+		-- Close other open terms - reuse the window of the first one if available
 		for open_term, info in pairs(terms.terminals or {}) do
 			if vim.api.nvim_win_is_valid(info.win) and vim.api.nvim_win_get_buf(info.win) == info.buf then
-				vim.api.nvim_win_hide(info.win)
+				-- If the term is open, close it and return
 				if open_term == name then
+					vim.api.nvim_win_hide(info.win)
 					return
+				end
+				if win then
+					vim.api.nvim_win_hide(info.win)
+				else
+					win = info.win
 				end
 			end
 		end
 
-		local initial_win = vim.api.nvim_get_current_win()
 		local t = terms.terminals[name]
 
+		-- Create the buf if it doesn't exist
 		if not vim.api.nvim_buf_is_valid(t.buf) then
 			t.buf = vim.api.nvim_create_buf(false, true)
 
 			local make_ns_setter = function(ns)
-				return function()
-					vim.api.nvim_win_set_hl_ns(0, ns)
-				end
+				return function() vim.api.nvim_win_set_hl_ns(0, ns) end
 			end
 
 			vim.api.nvim_create_autocmd(
@@ -61,41 +68,47 @@ terms.make_toggler = function(cmd, opts)
 			vim.api.nvim_create_autocmd("BufWinLeave", { buffer = t.buf, callback = make_ns_setter(0) })
 		end
 
-		local ok, win = pcall(vim.api.nvim_open_win, t.buf, true, { split = "right" })
-		t.win = ok and win or vim.api.nvim_get_current_win()
+		-- Show the buf, maybe in an existing win
+		if win then
+			t.win = win
+			vim.api.nvim_win_set_buf(t.win, t.buf)
+		else
+			local ok, new_win = pcall(vim.api.nvim_open_win, t.buf, false, { split = "right", win = -1 })
+			t.win = ok and new_win or error("Could not get job window")
+		end
 
+		-- Start the job
 		if vim.bo[t.buf].buftype ~= "terminal" then
 			if opts.init then
 				opts.init()
 			end
 
+			-- Resolve the command to use
 			if type(cmd) == "function" then
 				cmd = cmd()
 			end
 			local cmd1 = type(cmd) == "table" and cmd or type(cmd) == "string" and cmd or { vim.o.shell }
-
 			if type(cmd1) == "string" and args then
 				for _, arg in ipairs(args) do
 					cmd1 = cmd1 .. " " .. arg
 				end
 			end
 
-			local opts1 = type(job_opts) == "function" and job_opts() or job_opts
-			t.channel = vim.fn.jobstart(
-				cmd1,
-				vim.tbl_extend("force", {
-					detach = 1,
-					term = true,
-					env = { VIMRUNTIME = vim.env.VIMRUNTIME },
-				}, opts1 or {})
-			)
+			local opts1 = type(job_opts) == "function" and job_opts() or job_opts --[[@as table]]
+
+			t.channel = vim.api.nvim_buf_call(t.buf, function()
+				local cfg = { detach = 1, term = true, env = { VIMRUNTIME = vim.env.VIMRUNTIME } }
+				return vim.fn.jobstart(cmd1, vim.tbl_extend("force", cfg, opts1 or {}))
+			end)
+
+			-- Set the buf name for pretty display
 			if name then
-				pcall(vim.cmd.file, name)
+				vim.api.nvim_buf_set_name(t.buf, name)
 			end
 		end
 
-		vim.fn.cursor(vim.fn.line("$"), 0)
-		vim.fn.win_gotoid(initial_win)
+		-- Move the cursor to the last row to get auto-scroll
+		vim.api.nvim_win_call(t.win, function() vim.fn.cursor(vim.fn.line("$"), 0) end)
 	end
 
 	---@class CustomTerm
@@ -106,23 +119,18 @@ terms.make_toggler = function(cmd, opts)
 		send = function(self, lines)
 			table.insert(lines, "")
 			-- To turn on autoscroll
-			vim.api.nvim_buf_call(self.buf, function()
-				vim.fn.cursor(vim.fn.line("$"), 0)
-			end)
+			vim.api.nvim_buf_call(self.buf, function() vim.fn.cursor(vim.fn.line("$"), 0) end)
 			self:send_raw(lines)
 		end,
-		send_raw = function(self, text)
-			vim.fn.chansend(self.channel, text)
-		end,
-		exists = function(self)
-			return vim.api.nvim_buf_is_valid(self.buf)
-		end,
+		send_raw = function(self, text) vim.fn.chansend(self.channel, text) end,
+		exists = function(self) return vim.api.nvim_buf_is_valid(self.buf) end,
 		toggle = toggle,
 	}
 
 	return toggle
 end
 
+---@return string[]
 local terms_from_prefix = function(prefix)
 	local matched_terms = {}
 	for _, term_name in ipairs(vim.tbl_keys(terms.terminals or {})) do
@@ -142,7 +150,8 @@ vim.api.nvim_create_user_command("T", function(ctx)
 		print(("No terminal found with name '%s'"):format(ctx.fargs[1]))
 		return
 	end
-	local term = terms.terminals[term_name[1]]
+	local name = term_name[1]
+	local term = terms.terminals[name] or error("No such terminal " .. name)
 	term.toggle(vim.list_slice(ctx.fargs, 2))
 end, {
 	nargs = "+",
