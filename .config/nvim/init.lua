@@ -20,6 +20,8 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
+vim.env.SNACKS_KITTY = "true"
+
 -- Set up plugins -------------------------------------------------------------
 require("lazy").setup({
 	spec = { import = "plugins" },
