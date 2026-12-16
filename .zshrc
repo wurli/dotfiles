@@ -19,10 +19,11 @@ fi
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Adjust path
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-path=($HOME/.local/bin/ $path)
-path=($HOME/.config/scripts/ $path)
+path=($HOME/.local/bin $path)
+path=($HOME/.config/scripts $path)
 path=(/opt/homebrew/bin $path)
-path=($HOME/Repos/neovim/build/bin/ $path)
+path=($HOME/Repos/neovim/build/bin $path)
+path=($HOME/Repos/nvim-nightly/download/nvim-macos-arm64/bin $path)
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Shell autocompletions
