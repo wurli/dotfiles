@@ -129,6 +129,7 @@ vim.api.nvim_create_user_command("CleanChars", function()
 	vim.cmd([[%s/\%u00a0/ /ge]])
 	vim.cmd([[%s/[‘’]/'/ge]])
 	vim.cmd([[%s/[“”]/"/ge]])
+	vim.cmd([[%s/\s\+$//ge]])
 end)
 
 vim.api.nvim_create_user_command("TenData", function()
