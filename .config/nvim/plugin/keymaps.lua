@@ -53,6 +53,18 @@ map("n", "<leader>yf", function()
 	vim.fn.setreg("+", file)
 end, { desc = "Yank the current file path" })
 
+-- Yank curr python module path
+map("n", "<leader>ym", function()
+	local file = cur_file()
+	if not file:match("%.py$") then
+		vim.notify(string.format("File is not a python module: `%s`", file), vim.log.levels.WARN)
+		return
+	end
+	local module = file:gsub("%.py$", ""):gsub("%/+", ".")
+	vim.notify(string.format('Yanked: "%s"', module))
+	vim.fn.setreg("+", module)
+end, { desc = "Yank the current Python module path" })
+
 -- Yank curr position
 map("n", "<leader>yp", function()
 	local file = cur_file() .. "#L" .. vim.fn.line(".")
