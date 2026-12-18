@@ -33,7 +33,7 @@ return {
 				stop_on_buf_wipeout = true,
 				stop_on_nvim_quit = true,
 				send = {
-					send_by_expr = true,
+					send_by_expr = false,
 				},
 				ui = { stream_lines = 5 },
 				image = {
