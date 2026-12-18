@@ -4,6 +4,9 @@
 name = "Jacob Scott"
 email = "jscott2718@gmail.com"
 
+[aliases]
+la = ["log", "-r", "all()", "-n", "10"]
+
 [templates]
 # log = "builtin_log_oneline"
 
